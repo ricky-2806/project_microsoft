@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Idea Collector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --primary-hover: #5b4bc4;
+            --secondary-color: #2d3436;
+            --accent-color: #00b894;
+            --background-gradient: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+            --border-radius: 16px;
+            --shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--background-gradient);
+            color: var(--text-color);
+            margin: 0; 
+            padding: 40px 20px; 
+            line-height: 1.6; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 { 
+            color: #fff; 
+            margin-bottom: 30px; 
+            text-align: center;
+            font-size: 3rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .container, .admin-section { 
+            background-color: var(--card-bg);
+            padding: 40px 50px; 
+            border-radius: var(--border-radius); 
+            box-shadow: var(--shadow); 
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+        }
+        h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: var(--secondary-color);
+        }
+        input[type="text"], textarea { 
+            width: 100%; 
+            padding: 14px; 
+            margin-bottom: 25px; 
+            border: 2px solid #eee; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background-color: #fafafa;
+        }
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+            background-color: #fff;
+        }
+        button { 
+            width: 100%;
+            padding: 15px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: transform 0.1s, opacity 0.2s;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button:active { transform: scale(0.98); }
+        button[type="submit"] { background-color: var(--primary-color); }
+        button[type="submit"]:hover { background-color: var(--primary-hover); box-shadow: 0 6px 12px rgba(108, 92, 231, 0.3); }
+        
+        #summarizeBtn { background-color: var(--accent-color); }
+        #summarizeBtn:hover { background-color: #00a383; box-shadow: 0 6px 12px rgba(0, 184, 148, 0.3); }
+
+        #message { 
+            margin-top: 20px; 
+            font-weight: bold; 
+            text-align: center; 
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .admin-section { border-top: none; }
+        #summaryResult { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border: 1px solid #e9ecef; 
+            border-radius: 8px; 
+            margin-top: 25px; 
+            white-space: pre-wrap; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .icon { margin-right: 8px; }
+    </style>
+</head>
+<body>
+
+    <h1> Campus Innovator</h1>
+
+    <div class="container">
+        <h2>✨ Share Your Brilliant Idea</h2>
+        <form id="ideaForm">
+            <label for="studentName">👤 Name (Optional)</label>
+            <input type="text" id="studentName" placeholder="Enter your name">
+
+            <label for="ideaText">💡 Your Idea</label>
+            <textarea id="ideaText" rows="5" placeholder="What improvements would you like to see? Be specific!" required></textarea>
+
+            <button type="submit">🚀 Submit Idea</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <div class="admin-section">
+        <h2>📊 Admin Dashboard</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 20px;">Analyze student feedback and generate actionable insights.</p>
+        <button id="summarizeBtn">⚡ Generate AI Summary</button>
+        <div id="summaryResult" style="display:none;"></div>
+    </div>
+
+    <script>
+        // Handle Idea Submission
+        document.getElementById('ideaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentName = document.getElementById('studentName').value;
+            const ideaText = document.getElementById('ideaText').value;
+            const messageDiv = document.getElementById('message');
+
+            try {
+                const response = await fetch('/api/ideas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ studentName, ideaText })
+                });
+
+                if (response.ok) {
+                    messageDiv.style.color = 'green';
+                    messageDiv.textContent = 'Thank you! Your idea has been submitted.';
+                    document.getElementById('ideaForm').reset();
+                } else {
+                    throw new Error('Submission failed');
+                }
+            } catch (error) {
+                messageDiv.style.color = 'red';
+                messageDiv.textContent = 'Error submitting idea. Please try again.';
+            }
+        });
+
+        // Handle Summarization
+        document.getElementById('summarizeBtn').addEventListener('click', async () => {
+            const resultDiv = document.getElementById('summaryResult');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Processing ideas with AI...';
+
+            try {
+                const response = await fetch('/api/summarize', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.summary) {
+                    resultDiv.innerHTML = data.summary;
+                } else {
+                    resultDiv.textContent = data.error || 'No summary generated.';
+                }
+            } catch (error) {
+                resultDiv.textContent = 'Error connecting to server.';
+            }
+        });
+    </script>
+</body>
+</html>

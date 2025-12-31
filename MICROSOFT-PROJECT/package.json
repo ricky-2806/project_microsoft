@@ -1,0 +1,14 @@
+{
+  "name": "idea-collector",
+  "version": "1.0.0",
+  "description": "Student idea collector application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1"
+  }
+}
